@@ -1,11 +1,7 @@
 import os
 from dotenv import find_dotenv, load_dotenv
 import pandas as pd
-import numpy as np
-from sqlalchemy.orm import Session
-from sqlalchemy import create_engine, text
-from sklearn.cluster import KMeans
-from sklearn.preprocessing import StandardScaler
+from sqlalchemy import create_engine
 
 load_dotenv(find_dotenv())
 db_name = "Alenu_cuty_badgets"
@@ -104,7 +100,7 @@ def main():
     df = df.drop(columns=[c for c in df.columns if c.endswith("_y")])
     df.columns = df.columns.str.replace("_x$", "", regex=True)
 
-    # # data culculate
+    # derived service totals
     df["תשלומים_סהכ_שירותים"] = (
         df["סהכ שירותים ממלכתיים - תשלומים"] + df["סהכ שירותים מקומיים - תשלומים"]
     )
@@ -123,10 +119,10 @@ def main():
     )
     df = df.drop_duplicates(subset=["שם_רשות", "שנת_דוח"])
 
-    # clean colloumn
+    # clean column names
     df.columns = df.columns.str.replace(r"[\'\"׳״]", "", regex=True)
 
-    # coulculat data
+    # expected population growth from building starts
     df["add_pepole"] = df["סהכ"].fillna(0) * df["Average_size_of_household"]
     df["new_Total_Population"] = df["Total_Population"] + df["add_pepole"]
     df["add_Population_change"] = (df["add_pepole"] / df["Total_Population"]) * 100
